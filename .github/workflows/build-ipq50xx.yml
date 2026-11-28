@@ -4,13 +4,11 @@ name: Build ipq50xx
 # and publishes them together with the build's own kernel module repository:
 #   draft release -> build std + build 256m -> kmod repositories (gh-pages) -> publish -> prune
 #
-# Images go to a GitHub release tagged ipq50xx-YYYY.MM.DD. Sysupgrade only: a board is
-# expected to run OpenWrt already. The one exception is the 256m group, which also publishes
-# initramfs-factory.ubi for the Xiaomi AX3000T v2: its first install from stock runs from a
-# RAM-booted initramfs, and an installed system can write this image to boot one without UART.
-# Upgrades of an installed board are ordinary sysupgrades. The H3C Magic boards (BX54 EU in
-# std, NX30 and RC3000 in 256m) also get their factory images, for the first install from
-# the stock web UI.
+# Images go to a GitHub release tagged ipq50xx-YYYY.MM.DD. Sysupgrade images are for
+# boards already running OpenWrt. The 256m group also publishes initramfs-factory.ubi
+# for the Xiaomi AX3000T v2 and factory.ubi for the Xiaomi RA80 single-rootfs U-Boot
+# mod. The H3C Magic boards (BX54 EU in std, NX30 and RC3000 in 256m) get factory
+# images for the first install from the stock web UI.
 #
 # Kernel modules: a kmod depends on kernel=<version>~<vermagic>, so it can only be installed on
 # an image from the same build. Each build's bin/targets/.../packages/ is therefore published on
@@ -77,9 +75,9 @@ jobs:
             echo "NSS offload for IPQ5018 boards (\`qualcommax/ipq50xx\`), built from \`${GITHUB_SHA::12}\`."
             echo "What is in it and how the plane comes up: README.ipq50xx.md in the repository."
             echo
-            echo "**Sysupgrade images only.** Flash \`openwrt-qualcommax-ipq50xx-<device>-squashfs-sysupgrade.bin\`"
-            echo "over a running OpenWrt; there is no factory image. A board that is not in official"
-            echo "OpenWrt needs a plain OpenWrt image built from this tree first."
+            echo "Use \`openwrt-qualcommax-ipq50xx-<device>-squashfs-sysupgrade.bin\` on a running OpenWrt"
+            echo "with the matching board and partition layout. See the README for first-install images."
+            echo "The Xiaomi RA80 U-Boot mod images require a bootloader set up for a single rootfs partition."
             echo
             echo "**SQM in the NSS firmware** (\`sqm-scripts-nss\`, script \`nss-edma.qos\`) is in the image and"
             echo "switched off: set the queue in \`/etc/config/sqm\` to your WAN port and \`enabled '1'\`"
@@ -345,8 +343,12 @@ jobs:
           names+=(-o -name 'openwrt-*-h3c_magic-*-squashfs-factory-*.bin')
           sums+='|h3c_magic-.*-squashfs-factory-.*\.bin'
           if [[ "$GROUP" == 256m ]]; then
+            compgen -G "$out/openwrt-*-xiaomi_ra80-ubootmod-squashfs-factory.ubi" >/dev/null \
+              || { echo "::error::Xiaomi RA80 U-Boot mod factory UBI image is missing"; exit 1; }
             names+=(-o -name 'openwrt-*-xiaomi_mi-router-ax3000t-v2-initramfs-factory.ubi')
             sums+='|xiaomi_mi-router-ax3000t-v2-initramfs-factory\.ubi'
+            names+=(-o -name 'openwrt-*-xiaomi_ra80-ubootmod-squashfs-factory.ubi')
+            sums+='|xiaomi_ra80-ubootmod-squashfs-factory\.ubi'
           fi
           mapfile -t assets < <(find "$out" -maxdepth 1 -type f \( "${names[@]}" \))
           grep -E "$sums" "$out/sha256sums" >"sha256sums-${GROUP}.txt"

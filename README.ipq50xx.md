@@ -68,11 +68,11 @@ one release per build, tagged `ipq50xx-YYYY.MM.DD` (a second build on the same d
 gets `-2`). The newest three are kept; older ones go away together with their
 kernel module repository, see below.
 
-**Sysupgrade images only.** Flash `openwrt-qualcommax-ipq50xx-<device>-squashfs-sysupgrade.bin`
-over a running OpenWrt, from LuCI or with `sysupgrade`. There is no factory
-image: a board that is not in official OpenWrt needs a plain OpenWrt image
-built from this tree first (Quick start below), and a board that is gets the
-official one. `sha256sums-<group>.txt` next to the images has the checksums.
+Use `openwrt-qualcommax-ipq50xx-<device>-squashfs-sysupgrade.bin` to upgrade a
+running OpenWrt system with the matching device and partition layout. For a first
+install, use the board-specific factory image where listed below, the official
+OpenWrt image where available, or an image built from this tree (Quick start
+below). `sha256sums-<group>.txt` next to the images has the checksums.
 The H3C Magic boards (BX54 EU, NX30, RC3000) are the exception: they are first
 installed from the stock web UI with their `factory` image
 (`…-squashfs-factory-<model>.bin`), which the release carries next to the
@@ -89,6 +89,14 @@ place like the others. Images built before in-place upgrades were allowed
 refuse one: on those, check that `sysupgrade -T` shows only that refusal, then
 run `sysupgrade -F` once with this board's sysupgrade image.
 
+The Xiaomi Router AX3000 (RA80) U-Boot mod profile, `xiaomi_ra80-ubootmod`,
+requires an already configured bootloader that loads the `kernel` volume from
+a single `rootfs` UBI partition at NAND offset `0x00a80000` with size
+`0x07580000` and passes `ubi.mtd=rootfs`. Use its `squashfs-factory.ubi` for
+initial installation through the matching U-Boot recovery procedure and its
+`squashfs-sysupgrade.bin` when OpenWrt reports board name `xiaomi,ra80-ubootmod`.
+Stock dual-slot RA80 units use `xiaomi_ra80` images.
+
 Every image is built with the whole plane in: `nss-tools-dwmac`, firmware
 12.5-210 in the `std` group and 12.2-156 in the `256m` group (12.2-156 in both
 up to `ipq50xx-2026.10.14`, 12.5-210 in both up to `ipq50xx-2026.11.11`), VLAN and PPPoE managers, ath11k with the NSS patches, plus `ip-full`
@@ -98,7 +106,7 @@ NSS memory profiles are a build-time choice for the whole image:
 | group | boards | memory profile |
 |---|---|---|
 | `std` | 512 MB and 1 GB boards (the release notes list them) | ath11k 1G, NSS medium |
-| `256m` | Cudy P5, H3C Magic NX30, H3C Magic RC3000 v1, v2 and v3, Ruijie RG-MA3063, TP-Link Archer AX53 v2, TP-Link Archer AX58 v2, TP-Link EX511 v2, Xiaomi CR8806 (also CR8808, CR8809, Redmi AX3000), Xiaomi Redmi AX3000 (single rootfs layout), Xiaomi Mi Router AX3000T v2 | ath11k 256M, NSS low |
+| `256m` | Cudy P5, H3C Magic NX30, H3C Magic RC3000 v1, v2 and v3, Ruijie RG-MA3063, TP-Link Archer AX53 v2, TP-Link Archer AX58 v2, TP-Link EX511 v2, Xiaomi CR8806 (also CR8808, CR8809, Redmi AX3000), Xiaomi Redmi AX3000 (single rootfs layout), Xiaomi AX3000 (RA80, stock and U-Boot mod), Xiaomi Mi Router AX3000T v2 | ath11k 256M, NSS low |
 
 The exact configuration of each group is in `.github/ci/ipq50xx/` (`common.config`
 + `<group>.config` + `kmods-extra.config`) and, for a given release, in the

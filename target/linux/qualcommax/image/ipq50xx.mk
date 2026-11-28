@@ -332,6 +332,18 @@ define Device/xiaomi_ra80
 endef
 TARGET_DEVICES += xiaomi_ra80
 
+define Device/xiaomi_ra80-ubootmod
+	$(call Device/xiaomi_ra80)
+	DEVICE_VARIANT := RA80 (U-Boot mod)
+	DEVICE_DTS := ipq5018-xiaomi-ra80-ubootmod
+	KERNEL_SIZE := 6144k
+	IMAGE_SIZE := 110592k
+	VID_HDR_OFFSET := 2048
+	UBINIZE_OPTS := -E 5
+	IMAGE/factory.ubi := append-ubi | check-size
+endef
+TARGET_DEVICES += xiaomi_ra80-ubootmod
+
 define Device/xiaomi_redmi-ax3000-ubootmod
 	$(call Device/FitImage)
 	$(call Device/UbiFit)
