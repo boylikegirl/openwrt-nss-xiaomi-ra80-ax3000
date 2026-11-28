@@ -37,5 +37,6 @@ define Device/UbiFit
 endef
 
 include $(SUBTARGET).mk
+include ipq50xx-ra80-ubootmod.mk
 
 $(eval $(call BuildImage))
