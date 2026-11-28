@@ -6,7 +6,7 @@
 
 / {
 	model = "Xiaomi Router AX3000 (RA80, single rootfs layout)";
-	compatible = "xiaomi,ra80", "qcom,ipq5018";
+	compatible = "xiaomi,ra80-ubootmod", "qcom,ipq5018";
 };
 
 &qpic_nand {
@@ -111,8 +111,8 @@
 
 					macaddr_art_6: mac-address@6 {
 						compatible = "mac-base";
-						reg = <0x6 0x6>;
-						#nvmem-cell-cells = <1>;
+					reg = <0x6 0x6>;
+					#nvmem-cell-cells = <1>;
 					};
 				};
 			};
